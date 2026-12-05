@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Pulse</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--txt:#1d1d22;--sub:#5c5c66;--glass:rgba(255,255,255,.46);--line:rgba(255,255,255,.65);--card:rgba(255,255,255,.55);--acc:#4f8cff;--ok:#2fb86a;--warn:#e8890c;--bad:#e5384b;--sh:0 12px 40px rgba(60,60,90,.16);
+--bg:radial-gradient(60% 50% at 15% 20%,#e9dcc9 0,transparent 70%),radial-gradient(50% 50% at 85% 25%,#cfd9e6 0,transparent 70%),radial-gradient(60% 60% at 60% 95%,#d8cbbb 0,transparent 70%),#bfc3c9}
+body.dark{--txt:#f2f2f7;--sub:#a8a8b5;--glass:rgba(40,42,54,.5);--line:rgba(255,255,255,.14);--card:rgba(60,62,78,.5);--sh:0 12px 40px rgba(0,0,0,.4);
+--bg:radial-gradient(60% 50% at 15% 20%,#3b3350 0,transparent 70%),radial-gradient(50% 50% at 85% 25%,#1f3a52 0,transparent 70%),radial-gradient(60% 60% at 60% 95%,#2b2740 0,transparent 70%),#15161d}
+*{box-sizing:border-box;margin:0}
+body{font-family:"Segoe UI Variable","Segoe UI",system-ui,sans-serif;color:var(--txt);background:var(--bg);height:100vh;overflow:hidden;padding:18px;display:flex;flex-direction:column;gap:14px}
+.glass{background:var(--glass);backdrop-filter:blur(28px) saturate(1.5);-webkit-backdrop-filter:blur(28px) saturate(1.5);border:1px solid var(--line);box-shadow:var(--sh)}
+.bar{border-radius:40px;padding:10px 18px;display:flex;align-items:center;gap:14px}
+.bar h1{font-size:19px;font-weight:600}.bar .sp{flex:1}
+.pill{border-radius:20px;padding:6px 13px;font-size:13px;background:var(--card);display:inline-flex;align-items:center;gap:7px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--bad)}.on .dot{background:var(--ok)}
+.seg{display:inline-flex;background:var(--card);border-radius:22px;padding:3px}
+.seg button,.tabs button{border:0;background:transparent;color:var(--txt);font:inherit;font-size:13px;padding:6px 14px;border-radius:18px;cursor:pointer}
+.seg button.sel,.tabs button.sel{background:#fff;color:#1d1d22;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.bell{position:relative;width:38px;height:38px;border-radius:50%;background:var(--card);border:0;cursor:pointer;color:var(--txt)}
+.bell b{position:absolute;top:-3px;right:-3px;background:var(--bad);color:#fff;font-size:11px;border-radius:10px;padding:1px 6px;display:none}
+.main{flex:1;display:flex;gap:14px;min-height:0}
+.rail{border-radius:34px;padding:10px 8px;display:flex;flex-direction:column;gap:8px;align-self:center}
+.rail button{width:46px;height:46px;border-radius:50%;border:0;background:transparent;color:var(--txt);cursor:pointer;display:grid;place-items:center}
+.rail button.sel{background:#fff;color:#1d1d22;box-shadow:0 2px 8px rgba(0,0,0,.14)}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.panel{flex:1;border-radius:34px;padding:20px;overflow:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:16px;min-height:130px}
+.card h3{font-size:13px;font-weight:500;color:var(--sub);margin-bottom:8px}
+.big{font-size:26px;font-weight:600}.sub{font-size:12.5px;color:var(--sub)}
+.wide{grid-column:span 2}
+.dev{display:flex;gap:14px;align-items:center;cursor:pointer;transition:transform .15s}.dev:hover{transform:translateY(-2px)}
+.dev .t{flex:1;min-width:0}.dev .n{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ring{position:relative;width:76px;height:76px;flex:none}.ring svg{transform:rotate(-90deg)}
+.ring span{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;font-weight:600}
+.ok{stroke:var(--ok)}.alerte{stroke:var(--warn)}.depasse{stroke:var(--bad)}
+.tog{width:44px;height:26px;border-radius:14px;background:#b7b7c2;position:relative;border:0;cursor:pointer;flex:none}
+.tog::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+.tog.on{background:var(--ok)}.tog.on::after{left:21px}
+select,input{font:inherit;color:var(--txt);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 10px;width:100%}
+.btn{border:0;border-radius:18px;padding:9px 18px;background:var(--acc);color:#fff;font:inherit;cursor:pointer;margin-top:8px}
+.btn.stop{background:var(--bad)}
+.tabs{border-radius:34px;padding:6px;align-self:center;display:flex;gap:4px}
+.err{background:rgba(229,56,75,.15);border:1px solid var(--bad);border-radius:16px;padding:10px 14px;margin-bottom:12px;font-size:13px}
+.day{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.day small{display:block;color:var(--sub)}
+#toast{position:fixed;top:78px;right:24px;display:flex;flex-direction:column;gap:8px;z-index:9}
+#toast div{background:var(--bad);color:#fff;border-radius:16px;padding:12px 16px;box-shadow:var(--sh);max-width:320px;font-size:14px}
+dialog{border:1px solid var(--line);border-radius:26px;padding:22px;width:340px;background:var(--glass);color:var(--txt);backdrop-filter:blur(30px);box-shadow:var(--sh)}
+dialog::backdrop{background:rgba(0,0,0,.25)}dialog label{display:block;font-size:13px;color:var(--sub);margin:12px 0 5px}
+.row{display:flex;align-items:center;justify-content:space-between;margin-top:14px}
+</style>
+</head>
+<body class="light">
+<header class="glass bar">
+  <svg width="38" height="38" viewBox="0 0 128 128"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f8cff"/><stop offset="1" stop-color="#8a5cff"/></linearGradient></defs><rect width="128" height="128" rx="30" fill="url(#g)"/><path fill="#fff" fill-rule="evenodd" d="M42 28h30a27 27 0 0 1 0 54H60v18H42zM60 44v22h11a11 11 0 0 0 0-22z"/><path d="M30 108q17-14 34 0t34 0" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="5" stroke-linecap="round"/></svg>
+  <h1>Pulse</h1><span class="pill" id="statut"><i class="dot"></i><span>Arrêté</span></span>
+  <span class="sp"></span>
+  <span class="seg" id="theme"><button data-t="light">Clair</button><button data-t="dark">Sombre</button></span>
+  <button class="bell" id="cloche" title="Alertes">🔔<b id="nb"></b></button>
+</header>
+<div class="main">
+  <nav class="glass rail" id="rail">
+    <button data-v="appareils" class="sel" title="Appareils"><svg class="i" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></button>
+    <button data-v="historique" title="Historique"><svg class="i" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></button>
+    <button data-v="aide" title="Aide"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></svg></button>
+  </nav>
+  <main class="glass panel" id="vue"></main>
+</div>
+<footer class="glass tabs" id="periodes"><button data-p="jour">Jour</button><button data-p="semaine">Semaine</button><button data-p="mois">Mois</button></footer>
+<div id="toast"></div>
+<dialog id="dlg"><h3 id="dnom" style="font-weight:600"></h3>
+  <label>Nom de l'appareil</label><input id="fnom">
+  <label>Quota (Mo) pour la période choisie</label><input id="fmo" type="number" min="0" step="50">
+  <div class="row"><span>Quota actif</span><button class="tog" id="fact" type="button"></button></div>
+  <div class="row"><button class="btn" id="ann" style="background:var(--card);color:var(--txt)">Annuler</button><button class="btn" id="ok">Enregistrer</button></div>
+</dialog>
+<script>
+const $=s=>document.querySelector(s);let vue="appareils",S=null,edit=null,nbAlertes=0,pret=false;
+const API=()=>window.pywebview.api;
+const oct=n=>{const u=["o","Ko","Mo","Go","To"];let i=0;n=+n;while(n>=1024&&i<4){n/=1024;i++}return (i?n.toFixed(2):n.toFixed(0))+" "+u[i]};
+const vit=b=>(b*8/1e6).toFixed(2)+" Mb/s";
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function ring(p){const C=2*Math.PI*32,v=p==null?0:Math.min(p,100),cl=p==null?"":(p>=100?"depasse":p>=80?"alerte":"ok");
+ return `<div class="ring"><svg width="76" height="76"><circle cx="38" cy="38" r="32" fill="none" stroke="rgba(128,128,140,.25)" stroke-width="7"/><circle class="${cl}" cx="38" cy="38" r="32" fill="none" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-v/100)}"/></svg><span>${p==null?"∞":Math.round(p)+"%"}</span></div>`}
+function carteAppareil(a){return `<div class="card dev" data-id="${esc(a.id)}">${ring(a.pct)}<div class="t"><div class="n">${esc(a.nom)}</div><div class="sub">${esc(a.ip||"hors ligne")}</div><div class="sub">↓ ${vit(a.dl)} · ↑ ${vit(a.ul)}</div><div class="sub">${oct(a.utilise)}${a.actif&&a.mo>0?" / "+a.mo+" Mo":" · sans quota"}</div></div></div>`}
+function dessinerAppareils(){
+ $("#vue").innerHTML=`<div id="erreur"></div><div class="grid">
+  <div class="card"><h3>Débit en direct</h3><div class="big" id="dl"></div><div class="sub" id="ul"></div></div>
+  <div class="card"><h3>Aujourd'hui</h3><div class="big" id="tot"></div><div class="sub" id="nba"></div></div>
+  <div class="card wide"><h3>Capture</h3><select id="itf"></select><button class="btn" id="go"></button></div>
+ </div><div class="grid" id="liste" style="margin-top:14px"></div>`;
+ API().interfaces().then(l=>{$("#itf").innerHTML=l.map((x,i)=>`<option value="${i}" ${x.auto?"selected":""}>${esc(x.label)}</option>`).join("")||"<option>Aucune interface (active le point d'accès mobile)</option>"});
+ $("#go").onclick=()=>S&&S.capture?API().arreter():API().demarrer($("#itf").value);
+ $("#liste").onclick=e=>{const c=e.target.closest(".dev");if(c)ouvrir(c.dataset.id)};
+}
+function majAppareils(){
+ if(!$("#liste"))return;
+ $("#erreur").innerHTML=S.erreur?`<div class="err">${esc(S.erreur)}</div>`:"";
+ $("#dl").textContent="↓ "+vit(S.dl);$("#ul").textContent="↑ "+vit(S.ul);
+ $("#tot").textContent=oct(S.total);$("#nba").textContent=S.appareils.length+" appareil(s)";
+ $("#go").textContent=S.capture?"Arrêter":"Démarrer";$("#go").className="btn"+(S.capture?" stop":"");
+ $("#liste").innerHTML=S.appareils.map(carteAppareil).join("")||'<div class="sub">Aucun appareil pour le moment. Connecte un téléphone au Wi-Fi du PC puis clique sur Démarrer.</div>';
+}
+async function histo(){const h=await API().historique();
+ const max=Math.max(1,...h.map(d=>d.total));
+ $("#vue").innerHTML=`<div class="card" style="margin-bottom:14px"><h3>14 derniers jours</h3><svg width="100%" height="110" viewBox="0 0 ${h.length*30} 110" preserveAspectRatio="none">${h.slice().reverse().map((d,i)=>{const hh=Math.max(3,d.total/max*100);return `<rect x="${i*30+5}" y="${105-hh}" width="20" height="${hh}" rx="6" fill="#4f8cff" opacity=".85"><title>${d.date} : ${oct(d.total)}</title></rect>`}).join("")}</svg></div>`+
+ (h.map(d=>`<div class="day"><div><b>${d.date}</b>${d.appareils.map(a=>`<small>${esc(a.nom)} : ↓ ${oct(a.recu)} · ↑ ${oct(a.envoye)}</small>`).join("")}</div><b>${oct(d.total)}</b></div>`).join("")||'<div class="sub">Pas encore de données.</div>')}
+function aide(){$("#vue").innerHTML=`<div class="card"><h3>Comment ça marche</h3><p class="sub" style="line-height:1.6">1. Installe Npcap (npcap.com) et lance Pulse en administrateur.<br>2. Windows : Paramètres &gt; Réseau et Internet &gt; Point d'accès mobile, puis active-le.<br>3. Connecte les téléphones au Wi-Fi du PC (et plus à celui du routeur).<br>4. Clique sur un appareil pour lui donner un nom et un quota en Mo.<br><br>Les quotas préviennent à 80 % et 100 %, ils ne coupent pas la connexion. Seules les tailles des paquets sont comptées, jamais leur contenu. Données : %APPDATA%\\Pulse.</p></div>`}
+function montrer(v){vue=v;document.querySelectorAll("#rail button").forEach(b=>b.classList.toggle("sel",b.dataset.v==v));
+ if(v=="appareils"){dessinerAppareils();S&&majAppareils()}else if(v=="historique")histo();else aide()}
+function ouvrir(id){const a=S.appareils.find(x=>x.id==id);if(!a)return;edit=id;
+ $("#dnom").textContent=a.ip||a.id;$("#fnom").value=a.nom;$("#fmo").value=a.mo||"";$("#fact").classList.toggle("on",a.actif);$("#dlg").showModal()}
+function toast(t){const d=document.createElement("div");d.textContent=t;$("#toast").appendChild(d);setTimeout(()=>d.remove(),9000);nbAlertes++;$("#nb").textContent=nbAlertes;$("#nb").style.display="block"}
+function theme(t){document.body.className=t;document.querySelectorAll("#theme button").forEach(b=>b.classList.toggle("sel",b.dataset.t==t))}
+async function boucle(){try{S=await API().etat();
+ document.querySelectorAll("#periodes button").forEach(b=>b.classList.toggle("sel",b.dataset.p==S.periode));
+ $("#statut").className="pill"+(S.capture?" on":"");$("#statut span").textContent=S.capture?"Capture active":"Arrêté";
+ S.messages.forEach(toast);if(vue=="appareils")majAppareils()}catch(e){}}
+$("#rail").onclick=e=>{const b=e.target.closest("button");if(b)montrer(b.dataset.v)};
+$("#periodes").onclick=async e=>{const b=e.target.closest("button");if(b){await API().periode(b.dataset.p);boucle()}};
+$("#theme").onclick=e=>{const b=e.target.closest("button");if(b){theme(b.dataset.t);API().theme(b.dataset.t)}};
+$("#cloche").onclick=()=>{nbAlertes=0;$("#nb").style.display="none"};
+$("#fact").onclick=()=>$("#fact").classList.toggle("on");
+$("#ann").onclick=()=>$("#dlg").close();
+$("#ok").onclick=async()=>{await API().appareil(edit,$("#fnom").value.trim(),$("#fmo").value,$("#fact").classList.contains("on"));$("#dlg").close();boucle()};
+window.addEventListener("pywebviewready",async()=>{pret=true;const s=await API().etat();theme(s.theme);montrer("appareils");boucle();setInterval(boucle,1000)});
+</script>
+</body>
+</html>
